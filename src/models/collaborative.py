@@ -5,6 +5,11 @@ from sklearn.decomposition import TruncatedSVD
 from src.features.interaction_matrix import build_train_interaction_matrix, load_id_mappings
 
 
+def score_item_factors(user_factors, item_factors):
+    """Compute each game's dot product with one user's latent factors."""
+    return np.sum(item_factors * user_factors, axis=1)
+
+
 def _prepare_validation_data(processed_dir, user_to_idx, app_to_idx, max_eval_users=2000):
     """Collect seen training games and positive ground-truth validation games per user."""
     proc_path = Path(processed_dir)
@@ -55,7 +60,7 @@ def _evaluate_svd_topk(user_factors, item_factors, eval_users, val_ground_truth,
             continue
 
         # Matrix-vector dot product: user latent vector @ item latent matrix^T (Lecture 5.2)
-        scores = user_factors[u_idx] @ item_factors.T
+        scores = score_item_factors(user_factors[u_idx], item_factors)
 
         # Mask out games already played in Train so we only score new games
         seen = train_seen.get(int(u_idx))
@@ -135,7 +140,7 @@ def predict_svd_scores(user_id, processed_dir="data/processed"):
     item_factors = data["item_factors"]
 
     u_idx = user_to_idx[int(user_id)]
-    raw_scores = user_factors[u_idx] @ item_factors.T
+    raw_scores = score_item_factors(user_factors[u_idx], item_factors)
 
     # Min-Max scale to [0, 1] for hybrid blending with TF-IDF cosine similarity (Lecture 9.2)
     s_min, s_max = raw_scores.min(), raw_scores.max()

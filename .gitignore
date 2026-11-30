@@ -1,6 +1,7 @@
 #Preprocessed data
 *.parquet
 id_mappingd.json
+/data/processed/
 
 
 #Datasets
@@ -162,6 +163,7 @@ activemq-data/
 .env
 .envrc
 .venv
+.venv311/
 env/
 venv/
 ENV/

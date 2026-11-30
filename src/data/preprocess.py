@@ -7,7 +7,7 @@ from src.data.load_data import load_games_and_metadata, load_recommendations_chu
 
 
 
-def run_preprocessing(raw_dir='data/raw', out_dir='data/preprocessed', min_game_reviews=20, min_user_reviews=10):
+def run_preprocessing(raw_dir='data/raw', out_dir='data/processed', min_game_reviews=20, min_user_reviews=10):
 
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
@@ -62,7 +62,7 @@ def run_preprocessing(raw_dir='data/raw', out_dir='data/preprocessed', min_game_
     train_df.to_parquet(out_path / "train.parquet", index=False)
     val_df.to_parquet(out_path / "val.parquet", index=False)
     test_df.to_parquet(out_path / "test.parquet", index=False)
-    with open(out_path / "id_mappingd.json", "w") as f:
+    with open(out_path / "id_mappings.json", "w") as f:
         json.dump(mappings, f)
     print(f"Done! Saved splits -> Train: {len(train_df):,}, Val: {len(val_df):,}, Test: {len(test_df):,}")
 

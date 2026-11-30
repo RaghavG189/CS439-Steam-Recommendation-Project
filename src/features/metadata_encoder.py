@@ -42,8 +42,11 @@ def build_game_feature_matrix(
     )
 
     meta_json_path = Path(raw_dir) / "games_metadata.json"
-    if use_metadata_json and meta_json_path.exists():
+    if use_metadata_json and {"tags_str", "description"}.issubset(games.columns):
+        text_series = text_series + " " + games["tags_str"].fillna("") + " " + games["description"].fillna("")
+    elif use_metadata_json and meta_json_path.exists():
         meta = pd.read_json(meta_json_path, lines=True)[["app_id", "tags", "description"]]
+        meta = meta.drop_duplicates("app_id")
         meta["tags_str"] = meta["tags"].apply(
             lambda t: " ".join(t) if isinstance(t, list) else ""
         )
