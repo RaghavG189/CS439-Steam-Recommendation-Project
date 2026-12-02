@@ -1,6 +1,4 @@
-# CS 439 Project — Steam Game Recommendation System
-
-**Team Members:** Raghav Goel (`rg1188`), Ethan Batista (`ehb60`)
+# CS439 Project - Steam Recommendation System
 
 ## Setup
 
@@ -54,36 +52,4 @@ Compare `baseline`, `content`, `svd`, and `hybrid` rankings on a reproducible sa
 python -m src.models.evaluate --top-k 10 --max-users 100
 ```
 
-Generate the chronological split timeline and model comparison charts in `figures/`:
-
-```sh
-python -m src.utils.visualizer
-```
-
-Open and run the notebooks in `notebooks/` (`01_eda_and_cleaning.ipynb`, `02_content_filtering.ipynb`, `03_collaborative_svd.ipynb`, and `04_hybrid_evaluation.ipynb`) to reproduce the exploratory data analysis charts and inspect intermediate model outputs.
-
-## Project Structure
-
-```text
-├── app.py                              # CLI interface for game and user recommendations
-├── data/
-│   ├── raw/                            # Raw Kaggle CSV and JSON inputs
-│   └── processed/                      # Cleaned splits, ID mappings, and saved model factors
-├── figures/                            # High-resolution charts for the final report
-├── notebooks/                          # EDA, model inspection, and evaluation notebooks
-└── src/
-    ├── data/
-    │   ├── load_data.py                # Memory-optimized and chunked dataset loaders
-    │   └── preprocess.py               # Filtering, affinity scoring, chronological split, and ID maps
-    ├── features/
-    │   ├── interaction_matrix.py       # Sparse User x Game CSR matrix builder
-    │   └── metadata_encoder.py         # TF-IDF text and metadata feature encoder
-    ├── models/
-    │   ├── baseline.py                 # Damped popularity baseline
-    │   ├── collaborative.py            # TruncatedSVD collaborative filtering and rank tuning
-    │   ├── content_based.py            # Cosine similarity item-to-item recommender
-    │   ├── hybrid.py                   # Hybrid ranker with history exclusion and platform/price filters
-    │   └── evaluate.py                 # Precision@K, Recall@K, and NDCG@K benchmark
-    └── utils/
-        └── visualizer.py               # Matplotlib/Seaborn report figure generator
-```
+The script compares popularity, content, SVD, and hybrid rankings on a reproducible sample of users with positive test reviews for games in the training catalog. It reports Precision@K, Recall@K, and NDCG@K. The notebooks show the content lookup, saved SVD factors, and evaluation.
