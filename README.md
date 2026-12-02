@@ -1,16 +1,26 @@
-# CS439 Project - Steam Recommendation System
+# CS 439 Project — Steam Game Recommendation System
+
+**Team Members:** Raghav Goel (`rg1188`), Ethan Batista (`ehb60`)
 
 ## Setup
 
-Use Python 3.11 and run the commands from the project root.
+Use Python 3.11 and run all commands from the project root directory.
 
 ```sh
 python3.11 -m venv .venv
+# macOS / Linux:
 source .venv/bin/activate
-python -m pip install "numpy==2.2.6" pandas scipy scikit-learn pyarrow
+# Windows (PowerShell / CMD):
+# .venv\Scripts\activate
+
+python -m pip install "numpy==2.2.6" pandas scipy scikit-learn pyarrow matplotlib seaborn jupyter
 ```
 
-Put `games.csv`, `games_metadata.json`, and `recommendations.csv` in `data/raw/`. Build the model files in this order:
+Place `games.csv`, `games_metadata.json`, and `recommendations.csv` in `data/raw/`.
+
+## 1. Build Processed Splits & Models
+
+Run the pipeline modules in this exact order so all models share the same chronological splits and training ID mappings:
 
 ```sh
 python -m src.data.preprocess
@@ -19,22 +29,61 @@ python -m src.models.baseline
 python -m src.models.collaborative
 ```
 
-Preprocessing creates chronological train, validation, and test splits. The encoder and SVD use the same training game IDs. Generated files are saved in `data/processed/`.
+Preprocessing creates chronological train (80%), validation (10%), and test (10%) splits. The metadata encoder and SVD model align strictly to the same training game IDs. All generated artifacts are saved in `data/processed/`.
 
-## Demo
+## 2. Run the Demo CLI
 
 ```sh
+# Find games with similar tags, descriptions, and metadata
 python app.py --game "Portal 2" --top-k 5
+
+# Get personalized hybrid recommendations with platform and budget filters
 python app.py --user-id USER_ID --platform win --max-price 20 --top-k 5
+
+# Get cold-start popular recommendations filtered by platform and price
 python app.py --platform steam_deck --max-price 20 --top-k 5
 ```
 
-Replace `USER_ID` with a user ID from the dataset. The hybrid averages content and SVD scores by default and skips games the user reviewed in training. Unknown users and requests without a user ID get popular games.
+Replace `USER_ID` with a `user_id` from the training dataset (`data/processed/train.parquet`). By default, the hybrid ranker averages normalized TF-IDF content scores and SVD collaborative scores, skips games the user already reviewed in training, and falls back to popularity scores for unknown users or requests without a user ID. Valid `--platform` choices are `win`, `mac`, `linux`, and `steam_deck`.
 
-## Evaluation
+## 3. Evaluation & Report Visualizations
+
+Compare `baseline`, `content`, `svd`, and `hybrid` rankings on a reproducible sample of users with positive test reviews for games in the training catalog (reporting `Precision@K`, `Recall@K`, and `NDCG@K`):
 
 ```sh
 python -m src.models.evaluate --top-k 10 --max-users 100
 ```
 
-The script compares popularity, content, SVD, and hybrid rankings on a reproducible sample of users with positive test reviews for games in the training catalog. It reports Precision@K, Recall@K, and NDCG@K. The notebooks show the content lookup, saved SVD factors, and evaluation.
+Generate the chronological split timeline and model comparison charts in `figures/`:
+
+```sh
+python -m src.utils.visualizer
+```
+
+Open and run the notebooks in `notebooks/` (`01_eda_and_cleaning.ipynb`, `02_content_filtering.ipynb`, `03_collaborative_svd.ipynb`, and `04_hybrid_evaluation.ipynb`) to reproduce the exploratory data analysis charts and inspect intermediate model outputs.
+
+## Project Structure
+
+```text
+├── app.py                              # CLI interface for game and user recommendations
+├── data/
+│   ├── raw/                            # Raw Kaggle CSV and JSON inputs
+│   └── processed/                      # Cleaned splits, ID mappings, and saved model factors
+├── figures/                            # High-resolution charts for the final report
+├── notebooks/                          # EDA, model inspection, and evaluation notebooks
+└── src/
+    ├── data/
+    │   ├── load_data.py                # Memory-optimized and chunked dataset loaders
+    │   └── preprocess.py               # Filtering, affinity scoring, chronological split, and ID maps
+    ├── features/
+    │   ├── interaction_matrix.py       # Sparse User x Game CSR matrix builder
+    │   └── metadata_encoder.py         # TF-IDF text and metadata feature encoder
+    ├── models/
+    │   ├── baseline.py                 # Damped popularity baseline
+    │   ├── collaborative.py            # TruncatedSVD collaborative filtering and rank tuning
+    │   ├── content_based.py            # Cosine similarity item-to-item recommender
+    │   ├── hybrid.py                   # Hybrid ranker with history exclusion and platform/price filters
+    │   └── evaluate.py                 # Precision@K, Recall@K, and NDCG@K benchmark
+    └── utils/
+        └── visualizer.py               # Matplotlib/Seaborn report figure generator
+```
