@@ -14,8 +14,11 @@ source .venv/bin/activate
 # .venv\Scripts\activate
 
 python -m pip install "numpy==2.2.6" pandas scipy scikit-learn pyarrow matplotlib seaborn jupyter
+or
+python -m pip install requirements.txt
 ```
 
+Dataset Link: https://www.kaggle.com/code/sankalpsthakur/steam-recommendations-time-split-cold-start/input?select=users.csv
 Place `games.csv`, `games_metadata.json`, and `recommendations.csv` in `data/raw/`.
 
 ## 1. Build Processed Splits & Models
