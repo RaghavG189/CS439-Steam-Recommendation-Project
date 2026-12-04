@@ -27,7 +27,7 @@ def build_game_feature_matrix(
         games = games[games["app_id"].isin(app_to_idx)].copy()
         games["app_idx"] = games["app_id"].map(app_to_idx)
         games = games.sort_values("app_idx").reset_index(drop=True)
-        print(f"Aligned {len(games):,} games to Raghav's id_mappings.json.")
+        print(f"Aligned {len(games):,} games to id_mappings.json.")
     else:
         games = pd.read_csv(f"{raw_dir}/games.csv")
         games["title"] = games["title"].str.strip()
