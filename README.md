@@ -19,7 +19,7 @@ python -m pip install requirements.txt
 ```
 
 Dataset Link: https://www.kaggle.com/code/sankalpsthakur/steam-recommendations-time-split-cold-start/input?select=users.csv
-Place `games.csv`, `games_metadata.json`, and `recommendations.csv` in `data/raw/`.
+Place `games.csv`, `users.csv`, `games_metadata.json`, and `recommendations.csv` in `data/raw/`.
 
 ## 1. Build Processed Splits & Models
 
@@ -41,13 +41,13 @@ Preprocessing creates chronological train (80%), validation (10%), and test (10%
 python app.py --game "Portal 2" --top-k 5
 
 # Get personalized hybrid recommendations with platform and budget filters
-python app.py --user-id USER_ID --platform win --max-price 20 --top-k 5
+python app.py --user-id 0 --platform win --max-price 20 --top-k 5
 
 # Get cold-start popular recommendations filtered by platform and price
 python app.py --platform steam_deck --max-price 20 --top-k 5
 ```
 
-Replace `USER_ID` with a `user_id` from the training dataset (`data/processed/train.parquet`). By default, the hybrid ranker averages normalized TF-IDF content scores and SVD collaborative scores, skips games the user already reviewed in training, and falls back to popularity scores for unknown users or requests without a user ID. Valid `--platform` choices are `win`, `mac`, `linux`, and `steam_deck`.
+User `0` exists in the current training ID mappings. You can substitute another `user_id` from `data/processed/train.parquet`. By default, the hybrid ranker averages normalized TF-IDF content scores and SVD collaborative scores, skips games the user already reviewed in training, and falls back to popularity scores for unknown users or requests without a user ID. Valid `--platform` choices are `win`, `mac`, `linux`, and `steam_deck`.
 
 ## 3. Evaluation & Report Visualizations
 
