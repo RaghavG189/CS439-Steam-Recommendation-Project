@@ -14,8 +14,6 @@ source .venv/bin/activate
 # .venv\Scripts\activate
 
 python -m pip install "numpy==2.2.6" pandas scipy scikit-learn pyarrow matplotlib seaborn jupyter
-or
-python -m pip install requirements.txt
 ```
 
 Dataset Link: https://www.kaggle.com/code/sankalpsthakur/steam-recommendations-time-split-cold-start/input?select=users.csv
@@ -34,7 +32,18 @@ python -m src.models.collaborative
 
 Preprocessing creates chronological train (80%), validation (10%), and test (10%) splits. The metadata encoder and SVD model align strictly to the same training game IDs. All generated artifacts are saved in `data/processed/`.
 
-## 2. Run the Demo CLI
+## 2. Run the Web App
+
+With the virtual environment active, install Streamlit and start the app:
+
+```sh
+python -m pip install "streamlit>=1.50,<2"
+python -m streamlit run streamlit_app.py
+```
+
+Open the local URL printed in the terminal, usually `http://127.0.0.1:8501`. The app runs locally, and startup skips the email prompt. Try **Similar games** with `Portal 2`, **Personalized picks** with dataset user `0`, or **Popular games** without a user ID. Personalized and popular results support platform and budget filters.
+
+### Terminal demo
 
 ```sh
 # Find games with similar tags, descriptions, and metadata
@@ -69,6 +78,7 @@ Open and run the notebooks in `notebooks/` (`01_eda_and_cleaning.ipynb`, `02_con
 
 ```text
 ├── app.py                              # CLI interface for game and user recommendations
+├── streamlit_app.py                    # Local web interface
 ├── data/
 │   ├── raw/                            # Raw Kaggle CSV and JSON inputs
 │   └── processed/                      # Cleaned splits, ID mappings, and saved model factors

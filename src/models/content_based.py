@@ -6,8 +6,8 @@ from scipy.sparse import load_npz
 from sklearn.metrics.pairwise import cosine_similarity
 
 
-def recommend_similar_games(title, top_k=10, processed_dir="data/processed"):
-    """Return the games most similar to the given title."""
+def recommend_similar_games(title=None, top_k=10, processed_dir="data/processed", *, app_id=None):
+    """Return similar games for a title or an exact Steam app ID."""
     data_path = Path(processed_dir)
     games = pd.read_parquet(data_path / "games_aligned.parquet")
     features = load_npz(data_path / "game_content_features.npz")
@@ -17,9 +17,16 @@ def recommend_similar_games(title, top_k=10, processed_dir="data/processed"):
     if top_k < 1:
         raise ValueError("The number of recommendations must be at least 1.")
 
-    matches = games.index[games["title"].str.strip().str.casefold() == title.strip().casefold()]
+    if app_id is not None:
+        matches = games.index[games["app_id"].eq(app_id)]
+        target = f"Steam app ID {app_id}"
+    elif title is not None:
+        matches = games.index[games["title"].str.strip().str.casefold() == title.strip().casefold()]
+        target = f"the title {title!r}"
+    else:
+        raise ValueError("Choose a game first.")
     if matches.empty:
-        raise ValueError(f"No game found with the title {title!r}.")
+        raise ValueError(f"No game found with {target}.")
 
     # Compare the selected game's row with every game in the feature matrix.
     game_row = matches[0]
