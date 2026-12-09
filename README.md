@@ -13,7 +13,7 @@ source .venv/bin/activate
 # Windows (PowerShell / CMD):
 # .venv\Scripts\activate
 
-python -m pip install "numpy==2.2.6" pandas scipy scikit-learn pyarrow matplotlib seaborn jupyter
+python -m pip install requirements.txt
 ```
 
 Google Drive Dataset Link: https://drive.google.com/drive/folders/1mTVjLDQdxZAh92sIMJpPTAeDI6C7sfmy?usp=drive_link
