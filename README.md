@@ -34,10 +34,9 @@ Preprocessing creates chronological train (80%), validation (10%), and test (10%
 
 ## 2. Run the Web App
 
-With the virtual environment active, install Streamlit and start the app:
+With the virtual environment active, start the app:
 
 ```sh
-python -m pip install "streamlit>=1.50,<2"
 python -m streamlit run streamlit_app.py
 ```
 
